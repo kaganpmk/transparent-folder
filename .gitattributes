@@ -1,5 +1,6 @@
-# Ensure consistent LF line endings and clean language stats
+# Ensure consistent line endings and clean GitHub Linguist language detection
 * text=auto eol=lf
+*.rs linguist-detectable=true
 *.ps1 text eol=crlf linguist-vendored
 *.bat text eol=crlf linguist-vendored
 docs/** linguist-documentation

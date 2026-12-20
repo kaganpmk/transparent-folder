@@ -1,3 +1,4 @@
+//! Transparent Folder — native Rust translucent glass desktop folders for Windows 11.
 #![windows_subsystem = "windows"]
 
 mod app;
