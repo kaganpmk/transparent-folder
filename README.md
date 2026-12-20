@@ -124,7 +124,7 @@ Windows 11 masaüstü için saf Rust ile yazılmış, iOS/Android tarzı yarı s
 ## Privacy & Build Policy
 
 - **Privacy Policy:** Transparent Folder does not collect, store, or transmit any user data, telemetry, or analytics. Everything stays strictly local under `%LocalAppData%\TransparentFolder`.
-- **Build Policy:** Official releases are compiled directly from this public repository.
+- **Build Policy:** Official releases are built openly from this public repository.
 - **Maintainer:** Alper Kağan Pamuk (`@kaganpmk`)
 
 ## License
