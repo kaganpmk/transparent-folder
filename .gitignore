@@ -1,0 +1,9 @@
+/target
+/dist
+/release
+/web
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db

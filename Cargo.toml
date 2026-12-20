@@ -1,0 +1,39 @@
+[package]
+name = "transparent-folder"
+version = "2.0.0"
+edition = "2021"
+description = "Transparent Folder - glass desktop folder widgets (native Rust)"
+
+[[bin]]
+name = "TransparentFolder"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[dependencies]
+ab_glyph = "0.2.33"
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png"] }
+notify = "6"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tiny-skia = "0.11"
+windows = { version = "0.101.0", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_System_Com",
+    "Win32_System_Ole",
+    "Win32_System_Variant",
+    "Win32_System_Threading",
+    "Win32_System_Registry",
+    "Win32_Security",
+    "Win32_UI_Controls",
+] }
+winit = "0.30"
