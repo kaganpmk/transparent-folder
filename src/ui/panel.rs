@@ -213,7 +213,7 @@ pub fn render(text: &TextRenderer, model: &PanelModel, bg: Option<&Pixmap>) -> P
         if model.edit_buffer.is_empty() {
             text.draw_w(
                 &mut pm,
-                "Klasör adı...",
+                crate::i18n::title_placeholder(),
                 x,
                 cy + 5.5,
                 15.0,
@@ -270,7 +270,7 @@ pub fn render(text: &TextRenderer, model: &PanelModel, bg: Option<&Pixmap>) -> P
     } else if model.title.is_empty() {
         text.draw_w(
             &mut pm,
-            "İsimsiz",
+            crate::i18n::unnamed(),
             x,
             cy + 5.5,
             16.0,
@@ -344,7 +344,7 @@ pub fn render(text: &TextRenderer, model: &PanelModel, bg: Option<&Pixmap>) -> P
     if model.items.is_empty() {
         text.draw_centered(
             &mut pm,
-            "Dosyaları buraya sürükle",
+            crate::i18n::empty_hint(),
             grid_left,
             grid_w,
             grid_top + 60.0,
@@ -742,9 +742,9 @@ fn draw_drawer(
 
     let x0 = left + DRAWER_PAD_X;
 
-    // Row 1: ÖNİZLEME + 2x2 / 3x3
+    // Row 1: ÖNİZLEME / PREVIEW + 2x2 / 3x3
     let y1 = top + DRAWER_PAD_TOP;
-    text.draw(pm, "ÖNİZLEME", x0, y1 + 15.0, 10.5, theme::TEXT_SECONDARY, 1.0);
+    text.draw(pm, crate::i18n::preview_label(), x0, y1 + 15.0, 10.5, theme::TEXT_SECONDARY, 1.0);
     let seg_x = left + w - DRAWER_PAD_X - SEG_W;
     if let Some(path) = round_rect(seg_x, y1, SEG_W, 24.0, 8.0) {
         let mut p = Paint::default();
@@ -780,16 +780,16 @@ fn draw_drawer(
         );
     }
 
-    // Row 2: Explorer'da Aç / Klasörü Sil
+    // Row 2: Explorer'da Aç / Klasörü Sil (localized)
     let y2 = y1 + DRAWER_ROW_H + DRAWER_GAP;
-    draw_ghost_button(pm, text, x0, y2, 118.0, "Explorer'da Aç", theme::TEXT_PRIMARY);
+    draw_ghost_button(pm, text, x0, y2, 118.0, crate::i18n::open_in_explorer(), theme::TEXT_PRIMARY);
     draw_ghost_button(
         pm,
         text,
         left + w - DRAWER_PAD_X - 96.0,
         y2,
         96.0,
-        "Klasörü Sil",
+        crate::i18n::delete_folder(),
         (239, 68, 68),
     );
 }

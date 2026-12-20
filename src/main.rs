@@ -3,6 +3,7 @@
 mod app;
 mod autostart;
 mod dropfiles;
+mod i18n;
 mod layered;
 mod paths;
 mod shell;
@@ -231,7 +232,7 @@ fn ensure_context_menu(ico_path: &PathBuf) {
     reg_set_sz(
         "Software\\Classes\\TransparentFolder.CamFolder",
         "",
-        "Cam Klasör",
+        i18n::shell_new_name(),
         false,
     );
     reg_set_sz(
@@ -247,7 +248,7 @@ fn ensure_context_menu(ico_path: &PathBuf) {
 
     for root in ["DesktopBackground", "Directory\\Background"] {
         let base = format!("Software\\Classes\\{root}\\Shell\\TransparentFolderNew");
-        reg_set_sz(&base, "", "Yeni cam klasör", false);
+        reg_set_sz(&base, "", i18n::context_menu_new(), false);
         reg_set_sz(&base, "Icon", &icon_val, false);
         reg_set_sz(&base, "Position", "Top", false);
         reg_set_sz(&format!("{base}\\command"), "", &cmd, false);
@@ -261,7 +262,8 @@ fn ensure_explorer_nav(ico_path: &PathBuf) {
     let vault = paths::vault_root().display().to_string();
     let icon_val = format!("{},0", ico_path.display());
 
-    reg_set_sz(&base, "", "Cam Klasörler", false);
+    let sidebar_name = i18n::explorer_sidebar_name();
+    reg_set_sz(&base, "", sidebar_name, false);
     reg_set_dword(&base, "System.IsPinnedToNameSpaceTree", 1);
     reg_set_dword(&base, "SortOrderIndex", 0x42);
     reg_set_sz(&format!("{base}\\DefaultIcon"), "", &icon_val, false);
@@ -298,7 +300,7 @@ fn ensure_explorer_nav(ico_path: &PathBuf) {
             "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Desktop\\NameSpace\\{EXPLORER_CLSID}"
         ),
         "",
-        "Cam Klasörler",
+        sidebar_name,
         false,
     );
     reg_set_dword(

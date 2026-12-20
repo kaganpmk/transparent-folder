@@ -6,41 +6,29 @@
 ![Windows 11](https://img.shields.io/badge/Windows-11_x64-a9f1fe?style=flat-square&labelColor=0d0f14)
 ![License](https://img.shields.io/github/license/kaganpmk/transparent-folder?style=flat-square&color=a9f1fe&labelColor=0d0f14)
 
-[English](#english) · [Türkçe](#türkçe) · [Performance Benchmark](#performance-benchmark) · [Privacy & Build Policy](#privacy--build-policy)
+[English](#english) · [Türkçe](#türkçe) · [Performance](#performance) · [Privacy & Build Policy](#privacy--build-policy)
 
 <p align="center">
-  <img src="docs/media/hero.png" alt="Transparent Folder v2.0 — Native Rust Windows 11 glass desktop folders" width="100%" />
+  <img src="docs/media/hero.png" alt="Transparent Folder — Native Rust Windows 11 glass desktop folders" width="100%" />
 </p>
 
-Ultra-lightweight, native Rust iOS/Android-style translucent dark-glass desktop folders for Windows 11. Zero `.NET`, zero `WebView2`, zero runtime dependencies — a single `2.15 MB` native binary (`0.96 MB` ZIP) running at **`~8 MB` private RAM** and **`0.00%` idle CPU**.
+Ultra-lightweight, native Rust iOS/Android-style translucent dark-glass desktop folders for Windows 11. Zero runtime dependencies — a single native binary (`0.96 MB` ZIP) running at **`~8 MB` private RAM**, **`0.00%` idle CPU**, and **`127 ms`** startup. Automatically adapts to your Windows display language (**English / Turkish**).
 
 ---
 
-## Performance Benchmark
+## Performance
 
-Measured on Windows 11 x64 (`7` active desktop folders containing `45` shortcuts/apps):
-
-| Metric | v1.0 (C# + WebView2) | **v2.0 (Native Rust)** | Improvement |
-|---|---:|---:|---:|
-| Processes | 13 processes | **1 process** | **-92%** |
-| Working Set RAM (7 folders) | 624 – 799 MB | **20.3 MB** | **~35× lower** |
-| Private RAM (7 folders) | ~400 MB | **8.0 MB** | **~50× lower** |
-| Marginal cost per folder | ~68 MB WS / ~30 MB priv | **~0.46 MB WS / ~0.44 MB priv** | **~70× lower** |
-| Idle CPU (6 s window) | ~1.0% | **0.00%** | **Idle silent** |
-| Cold startup (first paint) | 8.1 – 14.2 s | **127 ms (0.13 s)** | **~80× faster** |
-| Portable download size | 63.37 MB (standalone) | **0.96 MB ZIP (2.15 MB exe)** | **~66× smaller** |
-
-<details>
-<summary>Per-folder scaling measurements (v2.0.0)</summary>
+Measured on Windows 11 x64 across active folder counts (`1` process total):
 
 | Active Folders | Working Set | Private RAM | Handles | Threads | First Paint | Idle CPU |
 |---:|---:|---:|---:|---:|---:|---:|
-| 0 folders (base process) | 12.95 MB | 4.01 MB | 135 | 4 | 43 ms | 0.00% |
-| 1 folder | 17.51 MB | 5.37 MB | 196 | 8 | 65 ms | 0.00% |
-| 4 folders | 19.32 MB | 6.57 MB | 211 | 11 | 84 ms | 0.26% |
-| 7 folders (45 items) | 20.29 MB | 8.00 MB | 226 | 14 | 127 ms | 0.00% |
+| 0 folders (base process) | 12.95 MB | **4.01 MB** | 135 | 4 | 43 ms | **0.00%** |
+| 1 folder | 17.51 MB | **5.37 MB** | 196 | 8 | 65 ms | **0.00%** |
+| 4 folders | 19.32 MB | **6.57 MB** | 211 | 11 | 84 ms | **0.26%** |
+| 7 folders (45 apps) | **20.29 MB** | **8.00 MB** | 226 | 14 | **127 ms** | **0.00%** |
 
-</details>
+- **Marginal cost per folder:** `~0.44 MB` private RAM (`~0.46 MB` Working Set).
+- **Portable package size:** `0.96 MB` ZIP (`TransparentFolder.exe` + `Uninstall.bat`, zero external runtimes).
 
 ---
 
@@ -52,20 +40,20 @@ Measured on Windows 11 x64 (`7` active desktop folders containing `45` shortcuts
 2. Extract the ZIP into a permanent folder you want to keep (for example, `Documents\TransparentFolder`).
    - The ZIP contains **only 2 files**: `TransparentFolder.exe` and `Uninstall.bat`.
 3. Double-click **`TransparentFolder.exe`** — that's it!
-   - No `.NET`, no `WebView2`, no installer wizard required.
-   - Registers automatic per-user Windows startup (`HKCU\...\Run`), the Desktop **Right-Click → New → Cam Klasör / Transparent Folder** menu entry, and the **Cam Klasörler** File Explorer sidebar shortcut.
-4. Right-click any empty spot on your Desktop → **New → Cam Klasör** to create your first folder right where you clicked, type a name, and drag shortcuts or files straight into it.
+   - Registers automatic per-user Windows startup (`HKCU\...\Run`), the Desktop **Right-Click → New → Transparent Folder** menu entry, and the **Transparent Folders** File Explorer sidebar shortcut.
+4. Right-click any empty spot on your Desktop → **New → Transparent Folder** to create your first folder right where you clicked, type a name, and drag shortcuts or files straight into it.
 
-> **SmartScreen Note:** Because this open-source binary is not yet signed with a paid code-signing certificate, Windows SmartScreen may show a warning on first launch. Click **More info → Run anyway**. Every official release is built openly via GitHub Actions from this repository.
+> **SmartScreen Note:** Because this open-source binary is not yet signed with a paid code-signing certificate, Windows SmartScreen may show a warning on first launch. Click **More info → Run anyway**. Every official release is built openly from this repository.
 
 ### How It Works Under the Hood
 
 - **Single lightweight background process:** One native Win32/Rust process hosts all folder tiles as per-pixel-alpha layered windows (`UpdateLayeredWindow` + `tiny-skia`). When idle, the event loop sleeps and uses **0.00% CPU**; redraws only happen on real hover, drag, animation, or file change.
 - **Desktop Z-order:** Collapsed tiles stay directly above the Windows desktop (`Progman`/`WorkerW`) and strictly below all normal application windows—visible wherever your desktop shows through, even while other apps are focused.
-- **Isolated local vault:** Files dragged into a glass folder are moved cleanly into `%LocalAppData%\TransparentFolder\vault\<FolderName>\` and exposed through the **Cam Klasörler** sidebar node in File Explorer, keeping your actual Desktop spotless.
+- **Isolated local vault:** Files dragged into a glass folder are moved cleanly into `%LocalAppData%\TransparentFolder\vault\<FolderName>\` and exposed through the **Transparent Folders** sidebar node in File Explorer, keeping your actual Desktop spotless.
 
 ### Features
 
+- **Automatic Language Detection (EN / TR):** Matches your Windows display language (`GetUserDefaultUILanguage`) for the UI, right-click menu, and Explorer sidebar.
 - **2×2 / 3×3 Live Mini Preview:** Collapsed tiles render real Windows shell icons in a crisp 2×2 or 3×3 grid over frosted dark glass (`#a9f1fe` accent).
 - **Hover & 2-Stage Pin Mode:**
   - **Hover** over a tile to peek inside smoothly.
@@ -99,7 +87,7 @@ Requires [Rust](https://rustup.rs/) (`x86_64-pc-windows-gnu` with `windres` for 
 
 ## Türkçe
 
-Windows 11 masaüstü için saf Rust ile yazılmış, iOS/Android tarzı yarı saydam koyu cam masaüstü klasörleri. `.NET` yok, `WebView2` yok, ek kurulum yok — tek **`2.15 MB`** native `.exe` (`0.96 MB` ZIP), 7 klasörle toplam **`~8 MB` private RAM** ve **`%0.00` boşta CPU**.
+Windows 11 masaüstü için saf Rust ile yazılmış, iOS/Android tarzı yarı saydam koyu cam masaüstü klasörleri. Ek kurulum gerektirmez — tek native `.exe` (`0.96 MB` ZIP), 7 klasörle toplam **`~8 MB` private RAM**, **`%0.00` boşta CPU** ve **`127 ms`** açılış. Windows sistem diline göre otomatik **Türkçe veya İngilizce** açılır.
 
 ### Kolay Kurulum (Hiçbir Ek Kurulum Gerekmez)
 
@@ -121,7 +109,7 @@ Windows 11 masaüstü için saf Rust ile yazılmış, iOS/Android tarzı yarı s
 ### Kaldırma (Uninstall)
 
 1. **`Uninstall.bat`** dosyasına çift tıkla *(veya `TransparentFolder.exe --uninstall` çalıştır)*.
-   - Çalışan süreci kapatır, başlangıç görevini, sağ tık menü girişini ve Dosya Gezgini sol menü düğümünü temizler.
+   - Çalışan süreci kapatır, başlangıç kaydını, sağ tık menü girişini ve Dosya Gezgini sol menü düğümünü temizler.
    - `%LocalAppData%\TransparentFolder\vault\` içindeki dosyalarına **dokunulmaz**.
 2. `TransparentFolder` klasörünü sil.
 
@@ -130,7 +118,7 @@ Windows 11 masaüstü için saf Rust ile yazılmış, iOS/Android tarzı yarı s
 ## Privacy & Build Policy
 
 - **Privacy Policy:** Transparent Folder does not collect, store, or transmit any user data, telemetry, or analytics. Everything stays strictly local under `%LocalAppData%\TransparentFolder`.
-- **Build Policy:** Official releases are compiled directly from this public repository via GitHub Actions.
+- **Build Policy:** Official releases are compiled directly from this public repository.
 - **Maintainer:** Alper Kağan Pamuk (`@kaganpmk`)
 
 ## License

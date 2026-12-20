@@ -1402,7 +1402,11 @@ impl App {
                 // Keep the vault directory name synchronized with the folder title so
                 // Explorer's "Cam Klasörler" sidebar always shows the real name.
                 if fw.folder.storage_path.trim().is_empty() {
-                    let base = sanitize_dir_name(if name.is_empty() { "İsimsiz" } else { &name });
+                    let base = sanitize_dir_name(if name.is_empty() {
+                        crate::i18n::unnamed()
+                    } else {
+                        &name
+                    });
                     if !base.eq_ignore_ascii_case(&fw.folder.storage_dir_name) {
                         let candidate = unique_vault_dir_name(&base, &fw.folder.id, &self.state.folders);
                         let new_dir = crate::paths::vault_root().join(&candidate);
@@ -1496,7 +1500,7 @@ impl App {
             } else if !fw.folder.storage_dir_name.is_empty() {
                 fw.folder.storage_dir_name.clone()
             } else {
-                "İsimsiz".to_string()
+                crate::i18n::unnamed().to_string()
             };
             let has_items = std::fs::read_dir(&dir)
                 .ok()
@@ -1527,11 +1531,12 @@ impl App {
 
     fn create_folder(&mut self, event_loop: &ActiveEventLoop, at: Option<(i32, i32)>) {
         let mut n = 1;
+        let prefix = crate::i18n::default_folder_prefix();
         let storage_name = loop {
             let candidate = if n == 1 {
-                "Yeni Klasör".to_string()
+                prefix.to_string()
             } else {
-                format!("Yeni Klasör ({n})")
+                format!("{prefix} ({n})")
             };
             let exists_state = self
                 .state
@@ -2215,9 +2220,9 @@ impl App {
             Some(d) if d.started => {
                 let badge = if d.dragged_out {
                     if d.over_trash {
-                        Some(("Çöp Kutusuna at", true))
+                        Some((crate::i18n::drag_to_trash(), true))
                     } else {
-                        Some(("Masaüstüne çıkar", false))
+                        Some((crate::i18n::drag_to_desktop(), false))
                     }
                 } else {
                     None
@@ -2859,7 +2864,7 @@ fn sanitize_dir_name(raw: &str) -> String {
         .collect();
     let trimmed = cleaned.trim().trim_end_matches('.');
     if trimmed.is_empty() {
-        "İsimsiz".to_string()
+        crate::i18n::unnamed().to_string()
     } else {
         trimmed.to_string()
     }
