@@ -1,0 +1,5 @@
+# Ensure consistent LF line endings and clean language stats
+* text=auto eol=lf
+*.ps1 text eol=crlf linguist-vendored
+*.bat text eol=crlf linguist-vendored
+docs/** linguist-documentation
