@@ -27,7 +27,10 @@ use windows::Win32::System::Registry::{
 };
 use windows::Win32::System::Threading::CreateMutexW;
 use windows::Win32::UI::Shell::{SHChangeNotify, SHCNE_ASSOCCHANGED, SHCNF_FLUSH, SHCNF_IDLIST};
-use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, GetCursorPos, PostMessageW};
+use windows::Win32::UI::WindowsAndMessaging::{
+    FindWindowW, GetCursorPos, MessageBoxW, PostMessageW, MB_ICONINFORMATION, MB_OK,
+    MB_SETFOREGROUND, MB_TOPMOST,
+};
 
 const EMBEDDED_ICO: &[u8] = include_bytes!("../assets/transparent-folder.ico");
 const EXPLORER_CLSID: &str = "{7E4B2F91-8C3A-4D52-9B1E-3A6F4C8D2E10}";
@@ -111,16 +114,25 @@ fn main() {
         )
     };
     if mutex.is_err() || unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
+        show_info_box(i18n::already_running_title(), i18n::already_running_body());
         return;
     }
 
     let is_first_run = !paths::state_file().exists();
+    let just_installed = is_first_run || !is_shell_registered();
     let ico_path = ensure_icon_file();
     ensure_context_menu(&ico_path);
     ensure_explorer_nav(&ico_path);
 
     unsafe {
         SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST | SHCNF_FLUSH, None, None);
+    }
+
+    if just_installed {
+        std::thread::spawn(|| {
+            std::thread::sleep(std::time::Duration::from_millis(250));
+            show_info_box(i18n::installed_title(), i18n::installed_body());
+        });
     }
 
     let state = state::load();
@@ -130,6 +142,45 @@ fn main() {
             paths::data_root().join("panic.log"),
             format!("event loop error: {err}"),
         );
+    }
+}
+
+fn show_info_box(title: &str, body: &str) {
+    let w_title: Vec<u16> = title.encode_utf16().chain(std::iter::once(0)).collect();
+    let w_body: Vec<u16> = body.encode_utf16().chain(std::iter::once(0)).collect();
+    unsafe {
+        let _ = MessageBoxW(
+            None,
+            PCWSTR(w_body.as_ptr()),
+            PCWSTR(w_title.as_ptr()),
+            MB_OK | MB_ICONINFORMATION | MB_SETFOREGROUND | MB_TOPMOST,
+        );
+    }
+}
+
+/// Returns `true` if our `.tfolder\ShellNew` registration already exists in HKCU.
+/// Used to detect first-time installs (and re-installs after an uninstall) without
+/// showing a popup on normal Windows boots.
+fn is_shell_registered() -> bool {
+    let path: Vec<u16> = "Software\\Classes\\.tfolder\\ShellNew"
+        .encode_utf16()
+        .chain(std::iter::once(0))
+        .collect();
+    let mut key = HKEY::default();
+    if unsafe {
+        RegOpenKeyExW(
+            HKEY_CURRENT_USER,
+            PCWSTR(path.as_ptr()),
+            None,
+            KEY_READ,
+            &mut key,
+        )
+    } == ERROR_SUCCESS
+    {
+        let _ = unsafe { RegCloseKey(key) };
+        true
+    } else {
+        false
     }
 }
 
@@ -399,21 +450,30 @@ fn ensure_explorer_nav(ico_path: &PathBuf) {
 }
 
 fn run_uninstall() {
-    // 1. Ask any running instance to exit cleanly.
-    unsafe {
-        let target = FindWindowW(None, w!("TransparentFolder_IPC"))
+    // 1. Ask any running instance to exit cleanly and wait until its windows close
+    //    so Uninstall.bat can immediately delete TransparentFolder.exe without lock errors.
+    let find_running = || unsafe {
+        FindWindowW(None, w!("TransparentFolder_IPC"))
             .ok()
             .filter(|h| !h.0.is_null())
             .or_else(|| {
                 FindWindowW(None, w!("TransparentFolder"))
                     .ok()
                     .filter(|h| !h.0.is_null())
-            });
-        if let Some(hwnd) = target {
+            })
+    };
+    if let Some(hwnd) = find_running() {
+        unsafe {
             let _ = PostMessageW(Some(hwnd), dropfiles::WM_APP_QUIT, WPARAM(0), LPARAM(0));
         }
+        for _ in 0..20 {
+            std::thread::sleep(std::time::Duration::from_millis(100));
+            if find_running().is_none() {
+                break;
+            }
+        }
+        std::thread::sleep(std::time::Duration::from_millis(150));
     }
-    std::thread::sleep(std::time::Duration::from_millis(250));
 
     // 2. Remove logon scheduled task and any legacy Run entry.
     autostart::apply(false);

@@ -62,3 +62,41 @@ pub fn drag_to_desktop() -> &'static str {
 pub fn drag_to_trash() -> &'static str {
     if is_tr() { "Çöp Kutusuna at" } else { "Move to Recycle Bin" }
 }
+
+pub fn installed_title() -> &'static str {
+    if is_tr() {
+        "Transparent Folder — Kuruldu"
+    } else {
+        "Transparent Folder — Installed"
+    }
+}
+
+pub fn installed_body() -> &'static str {
+    if is_tr() {
+        "Transparent Folder başarıyla kuruldu ve arka planda çalışıyor.\n\n\
+• Masaüstünde ilk Cam Klasörün oluşturuldu.\n\
+• Yeni klasör eklemek için masaüstüne sağ tık → Yeni → Cam Klasör.\n\
+• Windows açılışında otomatik başlar.\n\
+• Kaldırmak için bu klasördeki Uninstall.bat dosyasını çalıştırabilirsin."
+    } else {
+        "Transparent Folder has been installed and is running in the background.\n\n\
+• A starter glass folder has been created on your desktop.\n\
+• To add more: Right-click desktop → New → Transparent Folder.\n\
+• Starts automatically with Windows.\n\
+• Run Uninstall.bat in this folder to completely remove it."
+    }
+}
+
+pub fn already_running_title() -> &'static str {
+    "Transparent Folder"
+}
+
+pub fn already_running_body() -> &'static str {
+    if is_tr() {
+        "Transparent Folder zaten arka planda çalışıyor.\n\n\
+Yeni klasör eklemek için masaüstüne sağ tık → Yeni → Cam Klasör."
+    } else {
+        "Transparent Folder is already running in the background.\n\n\
+To add a folder: Right-click desktop → New → Transparent Folder."
+    }
+}

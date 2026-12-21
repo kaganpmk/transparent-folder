@@ -27,13 +27,42 @@ try {
 
     Copy-Item -Force $exePath (Join-Path $stageDir "TransparentFolder.exe")
 
-    $uninstallContent = @"
+    $uninstallContent = @'
 @echo off
+setlocal
+set "DIR=%~dp0"
+set "EXE=%~dp0TransparentFolder.exe"
+set "SELF=%~f0"
+set "DIR_CLEAN=%DIR:~0,-1%"
+
 echo TransparentFolder kaldiriliyor / Uninstalling TransparentFolder...
-"%~dp0TransparentFolder.exe" --uninstall
-echo Tamamlandi / Done. Files in %%LocalAppData%%\TransparentFolder\vault are preserved.
+if exist "%EXE%" (
+    start "" /wait "%EXE%" --uninstall
+)
+
+for /l %%i in (1,1,10) do (
+    if exist "%EXE%" (
+        del /f /q "%EXE%" >nul 2>&1
+        if exist "%EXE%" timeout /t 1 /nobreak >nul
+    )
+)
+if exist "%EXE%" (
+    taskkill /f /im TransparentFolder.exe >nul 2>&1
+    timeout /t 1 /nobreak >nul
+    del /f /q "%EXE%" >nul 2>&1
+)
+
+echo.
+echo Tamamlandi / Done!
+echo TransparentFolder.exe ve Uninstall.bat siliniyor / Removing files...
+echo Klasor icindeki dosyalariniz korundu / Your files were preserved:
+echo   %LocalAppData%\TransparentFolder\vault
+echo.
 pause
-"@
+
+cd /d "%TEMP%"
+(goto) 2>nul & del /f /q "%SELF%" >nul 2>&1 & rmdir "%DIR_CLEAN%" >nul 2>&1
+'@
     Set-Content -Path (Join-Path $stageDir "Uninstall.bat") -Value $uninstallContent -Encoding Ascii
 
     $zipName = "TransparentFolder-$Version-win-x64.zip"

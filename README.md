@@ -13,8 +13,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/kaganpmk/transparent-folder/releases/download/v2.0.1/TransparentFolder-v2.0.1-win-x64.zip">
-    <img src="https://img.shields.io/badge/Download_TransparentFolder_v2.0.1-0.96_MB_ZIP-a9f1fe?style=for-the-badge&logo=windows11&logoColor=0d0f14&labelColor=0d0f14" alt="Download Transparent Folder v2.0.1" />
+  <a href="https://github.com/kaganpmk/transparent-folder/releases/download/v2.0.2/TransparentFolder-v2.0.2-win-x64.zip">
+    <img src="https://img.shields.io/badge/Download_TransparentFolder_v2.0.2-0.96_MB_ZIP-a9f1fe?style=for-the-badge&logo=windows11&logoColor=0d0f14&labelColor=0d0f14" alt="Download Transparent Folder v2.0.2" />
   </a>
 </p>
 
@@ -42,10 +42,10 @@ Measured on Windows 11 x64 across active folder counts (`1` process total):
 
 ### Quick Installation (Zero Dependencies)
 
-1. **[Download TransparentFolder-v2.0.1-win-x64.zip (`0.96 MB`)](https://github.com/kaganpmk/transparent-folder/releases/download/v2.0.1/TransparentFolder-v2.0.1-win-x64.zip)** *(or browse [Releases](../../releases/latest))*.
+1. **[Download TransparentFolder-v2.0.2-win-x64.zip (`0.96 MB`)](https://github.com/kaganpmk/transparent-folder/releases/download/v2.0.2/TransparentFolder-v2.0.2-win-x64.zip)** *(or browse [Releases](../../releases/latest))*.
 2. Extract the ZIP into a permanent folder you want to keep (for example, `Documents\TransparentFolder`).
    - The ZIP contains **only 2 files**: `TransparentFolder.exe` and `Uninstall.bat`.
-3. Double-click **`TransparentFolder.exe`** — that's it!
+3. Double-click **`TransparentFolder.exe`** — a confirmation dialog pops up and a starter glass folder appears on your desktop!
    - Registers automatic per-user Windows startup (`HKCU\...\Run`), the Desktop **Right-Click → New → Transparent Folder** menu entry, and the **Transparent Folders** File Explorer sidebar shortcut.
 4. Right-click any empty spot on your Desktop → **New → Transparent Folder** to create your first folder right where you clicked, type a name, and drag shortcuts or files straight into it.
 
@@ -76,17 +76,16 @@ Measured on Windows 11 x64 across active folder counts (`1` process total):
 
 ### Uninstall
 
-1. Double-click **`Uninstall.bat`** (or run `TransparentFolder.exe --uninstall`).
-   - Cleanly stops the running process and removes the Windows startup entry, right-click `ShellNew` entries, and the File Explorer sidebar node.
+1. Double-click **`Uninstall.bat`**.
+   - Cleanly stops the running process, removes the Windows startup entry, right-click `ShellNew` entries, and the File Explorer sidebar node, and automatically deletes `TransparentFolder.exe`, `Uninstall.bat`, and the empty folder.
    - Your files inside `%LocalAppData%\TransparentFolder\vault\` are **never deleted**.
-2. Delete the `TransparentFolder` folder.
 
 ### Build from Source
 
 Requires [Rust](https://rustup.rs/) (`x86_64-pc-windows-gnu` with `windres` for the embedded icon):
 
 ```powershell
-.\scripts\build-release.ps1 -Version v2.0.1
+.\scripts\build-release.ps1 -Version v2.0.2
 ```
 
 ---
@@ -97,10 +96,10 @@ Windows 11 masaüstü için saf Rust ile yazılmış, iOS/Android tarzı yarı s
 
 ### Kolay Kurulum (Hiçbir Ek Kurulum Gerekmez)
 
-1. **[TransparentFolder-v2.0.1-win-x64.zip (`0.96 MB`) dosyasını doğrudan indir](https://github.com/kaganpmk/transparent-folder/releases/download/v2.0.1/TransparentFolder-v2.0.1-win-x64.zip)** *(veya [Releases](../../releases/latest) sayfasına göz at)*.
+1. **[TransparentFolder-v2.0.2-win-x64.zip (`0.96 MB`) dosyasını doğrudan indir](https://github.com/kaganpmk/transparent-folder/releases/download/v2.0.2/TransparentFolder-v2.0.2-win-x64.zip)** *(veya [Releases](../../releases/latest) sayfasına göz at)*.
 2. ZIP dosyasını silmeyeceğin kalıcı bir klasöre çıkar (örneğin `Belgeler\TransparentFolder`).
    - Pakette **sadece 2 dosya** var: `TransparentFolder.exe` ve `Uninstall.bat`.
-3. **`TransparentFolder.exe`** dosyasına çift tıkla — kurulum bitti!
+3. **`TransparentFolder.exe`** dosyasına çift tıkla — kurulum onay penceresi açılır ve masaüstünde ilk cam klasörün hemen oluşur!
    - Windows açılışında otomatik başlama kaydını (`HKCU\...\Run`), masaüstü **Sağ Tık → Yeni → Cam Klasör** girişini ve Dosya Gezgini sol menüsündeki **Cam Klasörler** kısayolunu kendisi ekler.
 4. Masaüstünde boş bir yere **Sağ Tık → Yeni → Cam Klasör** diyerek tıkladığın noktada hemen yeni klasör aç, adını yaz ve kısayollarını/dosyalarını içine sürükle.
 
@@ -114,10 +113,9 @@ Windows 11 masaüstü için saf Rust ile yazılmış, iOS/Android tarzı yarı s
 
 ### Kaldırma (Uninstall)
 
-1. **`Uninstall.bat`** dosyasına çift tıkla *(veya `TransparentFolder.exe --uninstall` çalıştır)*.
-   - Çalışan süreci kapatır, başlangıç kaydını, sağ tık menü girişini ve Dosya Gezgini sol menü düğümünü temizler.
+1. **`Uninstall.bat`** dosyasına çift tıkla.
+   - Çalışan süreci kapatır, başlangıç kaydını, sağ tık menü girişini ve Dosya Gezgini sol menü düğümünü temizler; ardından `TransparentFolder.exe`, `Uninstall.bat` ve boş kaldıysa klasörün kendisini otomatik siler.
    - `%LocalAppData%\TransparentFolder\vault\` içindeki dosyalarına **dokunulmaz**.
-2. `TransparentFolder` klasörünü sil.
 
 ---
 

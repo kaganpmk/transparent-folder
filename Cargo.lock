@@ -1510,7 +1510,7 @@ checksum = "35ce68ad442924d0ecb5b35745e9f6c4acff2825ebb76cfccafacef9eed5315f"
 
 [[package]]
 name = "transparent-folder"
-version = "2.0.1"
+version = "2.0.2"
 dependencies = [
  "ab_glyph",
  "image",
