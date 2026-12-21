@@ -79,6 +79,22 @@ pub fn set_mode(hwnd: HWND, mode: HookMode) {
     modes().lock().unwrap().insert(hwnd.0 as isize, mode);
 }
 
+/// Installs the Win32 subclass on the hidden IPC window (handles `WM_APP_NEW_FOLDER`
+/// and `WM_APP_QUIT` without touching the global file-drop handler).
+pub fn enable_ipc(hwnd: HWND) {
+    modes().lock().unwrap().insert(
+        hwnd.0 as isize,
+        HookMode {
+            desktop_pinned: false,
+            locked_panel: false,
+            no_activate: true,
+        },
+    );
+    unsafe {
+        let _ = SetWindowSubclass(hwnd, Some(subclass_proc), SUBCLASS_ID, 0);
+    }
+}
+
 /// Installs the Win32 subclass on `hwnd`:
 /// - `WM_DROPFILES` for dragging files into the folder
 /// - `WM_WINDOWPOSCHANGING` to keep collapsed/desktop-locked windows below real apps

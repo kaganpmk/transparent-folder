@@ -132,6 +132,8 @@ pub enum AppEvent {
 
 pub struct App {
     state: AppState,
+    is_first_run: bool,
+    ipc_window: Option<Window>,
     windows: HashMap<WindowId, FolderWindow>,
     hwnd_to_id: HashMap<isize, WindowId>,
     text: TextRenderer,
@@ -150,7 +152,11 @@ pub struct App {
     last_poll_cursor: (i32, i32),
 }
 
-pub fn run(state: AppState, started: Instant) -> Result<(), Box<dyn std::error::Error>> {
+pub fn run(
+    state: AppState,
+    started: Instant,
+    is_first_run: bool,
+) -> Result<(), Box<dyn std::error::Error>> {
     let event_loop = EventLoop::<AppEvent>::with_user_event().build()?;
     event_loop.set_control_flow(ControlFlow::Wait);
     let proxy = event_loop.create_proxy();
@@ -171,6 +177,8 @@ pub fn run(state: AppState, started: Instant) -> Result<(), Box<dyn std::error::
     let (tx, rx) = channel();
     let mut app = App {
         state,
+        is_first_run,
+        ipc_window: None,
         windows: HashMap::new(),
         hwnd_to_id: HashMap::new(),
         text: TextRenderer::new(),
@@ -194,12 +202,73 @@ pub fn run(state: AppState, started: Instant) -> Result<(), Box<dyn std::error::
 
 impl ApplicationHandler<AppEvent> for App {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
-        if !self.windows.is_empty() {
+        if self.ipc_window.is_some() {
             return;
+        }
+
+        // Permanent hidden IPC window so `--new-folder` and `--uninstall` reach this
+        // process instantaneously even when the user has 0 folders on the desktop.
+        let ipc_attrs = Window::default_attributes()
+            .with_title("TransparentFolder_IPC")
+            .with_decorations(false)
+            .with_skip_taskbar(true)
+            .with_visible(false)
+            .with_active(false)
+            .with_inner_size(PhysicalSize::new(1, 1));
+        if let Ok(ipc_win) = event_loop.create_window(ipc_attrs) {
+            if let Some(h) = hwnd_of(&ipc_win) {
+                dropfiles::enable_ipc(h);
+            }
+            self.ipc_window = Some(ipc_win);
         }
 
         // Load compact 1/10-scale blurred wallpaper (~100 KB RAM).
         wallpaper::warm();
+
+        // On a brand-new installation (no folders.json yet), spawn one starter glass
+        // folder in a clean spot so the user immediately sees the app working.
+        if self.is_first_run && self.state.folders.is_empty() {
+            let (wl, wt, wr, wb) = desktop::monitor_work_area_at(200, 200);
+            let box_x_off = (theme::COLLAPSED_W - theme::BOX_SIZE as i32) / 2;
+            let box_y_off = theme::BOX_TOP as i32;
+            let vis_w = theme::BOX_SIZE as i32;
+            let vis_h = visual_tile_h(true);
+            let obstacles = self.collect_obstacles(None, (wl, wt, wr, wb));
+            let (bx, by) = nearest_free_rect(
+                wl + 140,
+                wt + 120,
+                vis_w,
+                vis_h,
+                &obstacles,
+                wl + 4,
+                wt + 4,
+                wr - 4,
+                wb - 4,
+            );
+            let starter_name = crate::i18n::shell_new_name().to_string();
+            let dir = crate::paths::vault_root().join(&starter_name);
+            let _ = std::fs::create_dir_all(&dir);
+            let id = format!(
+                "{:012x}",
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|d| d.as_nanos() as u64)
+                    .unwrap_or(1)
+            );
+            self.state.folders.push(FolderData {
+                id,
+                name: starter_name.clone(),
+                storage_path: String::new(),
+                storage_dir_name: starter_name,
+                custom_icon_file: None,
+                x: bx - box_x_off,
+                y: by - box_y_off,
+                accent_color: "#a9f1fe".to_string(),
+                preview_grid: 2,
+                item_order: Vec::new(),
+            });
+            state::save(&self.state);
+        }
 
         let mut state_dirty = false;
         let folders = self.state.folders.clone();
@@ -284,9 +353,6 @@ impl ApplicationHandler<AppEvent> for App {
                 if let Some(fw) = self.windows.remove(&id) {
                     self.hwnd_to_id.remove(&(fw.hwnd.0 as isize));
                     dropfiles::disable(fw.hwnd);
-                }
-                if self.windows.is_empty() {
-                    event_loop.exit();
                 }
             }
             WindowEvent::KeyboardInput { event, .. } => {

@@ -13,8 +13,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/kaganpmk/transparent-folder/releases/download/v2.0.0/TransparentFolder-v2.0.0-win-x64.zip">
-    <img src="https://img.shields.io/badge/Download_TransparentFolder_v2.0.0-0.96_MB_ZIP-a9f1fe?style=for-the-badge&logo=windows11&logoColor=0d0f14&labelColor=0d0f14" alt="Download Transparent Folder v2.0.0" />
+  <a href="https://github.com/kaganpmk/transparent-folder/releases/download/v2.0.1/TransparentFolder-v2.0.1-win-x64.zip">
+    <img src="https://img.shields.io/badge/Download_TransparentFolder_v2.0.1-0.96_MB_ZIP-a9f1fe?style=for-the-badge&logo=windows11&logoColor=0d0f14&labelColor=0d0f14" alt="Download Transparent Folder v2.0.1" />
   </a>
 </p>
 
@@ -42,7 +42,7 @@ Measured on Windows 11 x64 across active folder counts (`1` process total):
 
 ### Quick Installation (Zero Dependencies)
 
-1. **[Download TransparentFolder-v2.0.0-win-x64.zip (`0.96 MB`)](https://github.com/kaganpmk/transparent-folder/releases/download/v2.0.0/TransparentFolder-v2.0.0-win-x64.zip)** *(or browse [Releases](../../releases/latest))*.
+1. **[Download TransparentFolder-v2.0.1-win-x64.zip (`0.96 MB`)](https://github.com/kaganpmk/transparent-folder/releases/download/v2.0.1/TransparentFolder-v2.0.1-win-x64.zip)** *(or browse [Releases](../../releases/latest))*.
 2. Extract the ZIP into a permanent folder you want to keep (for example, `Documents\TransparentFolder`).
    - The ZIP contains **only 2 files**: `TransparentFolder.exe` and `Uninstall.bat`.
 3. Double-click **`TransparentFolder.exe`** — that's it!
@@ -86,7 +86,7 @@ Measured on Windows 11 x64 across active folder counts (`1` process total):
 Requires [Rust](https://rustup.rs/) (`x86_64-pc-windows-gnu` with `windres` for the embedded icon):
 
 ```powershell
-.\scripts\build-release.ps1 -Version v2.0.0
+.\scripts\build-release.ps1 -Version v2.0.1
 ```
 
 ---
@@ -97,7 +97,7 @@ Windows 11 masaüstü için saf Rust ile yazılmış, iOS/Android tarzı yarı s
 
 ### Kolay Kurulum (Hiçbir Ek Kurulum Gerekmez)
 
-1. **[TransparentFolder-v2.0.0-win-x64.zip (`0.96 MB`) dosyasını doğrudan indir](https://github.com/kaganpmk/transparent-folder/releases/download/v2.0.0/TransparentFolder-v2.0.0-win-x64.zip)** *(veya [Releases](../../releases/latest) sayfasına göz at)*.
+1. **[TransparentFolder-v2.0.1-win-x64.zip (`0.96 MB`) dosyasını doğrudan indir](https://github.com/kaganpmk/transparent-folder/releases/download/v2.0.1/TransparentFolder-v2.0.1-win-x64.zip)** *(veya [Releases](../../releases/latest) sayfasına göz at)*.
 2. ZIP dosyasını silmeyeceğin kalıcı bir klasöre çıkar (örneğin `Belgeler\TransparentFolder`).
    - Pakette **sadece 2 dosya** var: `TransparentFolder.exe` ve `Uninstall.bat`.
 3. **`TransparentFolder.exe`** dosyasına çift tıkla — kurulum bitti!

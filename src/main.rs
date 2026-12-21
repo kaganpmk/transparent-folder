@@ -21,11 +21,12 @@ use windows::Win32::Foundation::{
 };
 use windows::Win32::System::Com::{CoInitializeEx, COINIT_APARTMENTTHREADED};
 use windows::Win32::System::Registry::{
-    RegCloseKey, RegCreateKeyExW, RegDeleteTreeW, RegDeleteValueW, RegOpenKeyExW, RegSetValueExW,
-    HKEY, HKEY_CURRENT_USER, KEY_WRITE, REG_DWORD, REG_EXPAND_SZ, REG_OPTION_NON_VOLATILE, REG_SZ,
+    RegCloseKey, RegCreateKeyExW, RegDeleteTreeW, RegDeleteValueW, RegOpenKeyExW, RegQueryValueExW,
+    RegSetValueExW, HKEY, HKEY_CURRENT_USER, KEY_READ, KEY_WRITE, REG_DWORD, REG_EXPAND_SZ,
+    REG_OPTION_NON_VOLATILE, REG_SZ,
 };
 use windows::Win32::System::Threading::CreateMutexW;
-use windows::Win32::UI::Shell::{SHChangeNotify, SHCNE_ASSOCCHANGED, SHCNF_IDLIST};
+use windows::Win32::UI::Shell::{SHChangeNotify, SHCNE_ASSOCCHANGED, SHCNF_FLUSH, SHCNF_IDLIST};
 use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, GetCursorPos, PostMessageW};
 
 const EMBEDDED_ICO: &[u8] = include_bytes!("../assets/transparent-folder.ico");
@@ -62,23 +63,33 @@ fn main() {
         return;
     }
 
-    // Right-click -> "Yeni -> Cam Klasör" / "Yeni cam klasör" notifies the running instance
-    // immediately via WM_APP_NEW_FOLDER (zero latency, zero disk polling).
+    // Right-click -> "Yeni -> Cam Klasör" / "New -> Transparent Folder" notifies the
+    // running instance immediately via WM_APP_NEW_FOLDER (prefers the always-present
+    // hidden IPC window so it works even with 0 open folders).
     if std::env::args().any(|a| a == "--new-folder") {
         let mut pt = POINT::default();
         let _ = unsafe { GetCursorPos(&mut pt) };
-        let sent = unsafe {
-            match FindWindowW(None, w!("TransparentFolder")) {
-                Ok(hwnd) if !hwnd.0.is_null() => PostMessageW(
+        let target = unsafe {
+            FindWindowW(None, w!("TransparentFolder_IPC"))
+                .ok()
+                .filter(|h| !h.0.is_null())
+                .or_else(|| {
+                    FindWindowW(None, w!("TransparentFolder"))
+                        .ok()
+                        .filter(|h| !h.0.is_null())
+                })
+        };
+        let sent = target
+            .map(|hwnd| unsafe {
+                PostMessageW(
                     Some(hwnd),
                     dropfiles::WM_APP_NEW_FOLDER,
                     WPARAM(pt.x as usize),
                     LPARAM(pt.y as isize),
                 )
-                .is_ok(),
-                _ => false,
-            }
-        };
+                .is_ok()
+            })
+            .unwrap_or(false);
         if !sent {
             let _ = std::fs::write(
                 paths::data_root().join("new-folder.request"),
@@ -103,17 +114,18 @@ fn main() {
         return;
     }
 
+    let is_first_run = !paths::state_file().exists();
     let ico_path = ensure_icon_file();
     ensure_context_menu(&ico_path);
     ensure_explorer_nav(&ico_path);
 
     unsafe {
-        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, None, None);
+        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST | SHCNF_FLUSH, None, None);
     }
 
     let state = state::load();
 
-    if let Err(err) = app::run(state, started) {
+    if let Err(err) = app::run(state, started, is_first_run) {
         let _ = std::fs::write(
             paths::data_root().join("panic.log"),
             format!("event loop error: {err}"),
@@ -216,13 +228,73 @@ fn reg_delete_tree(path: &str) {
     let _ = unsafe { RegDeleteTreeW(HKEY_CURRENT_USER, PCWSTR(wp.as_ptr())) };
 }
 
+/// Checks whether Windows Explorer's cached `ShellNew\Classes` list already includes `.tfolder`.
+fn shell_new_cache_has_tfolder() -> bool {
+    let path: Vec<u16> =
+        "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Discardable\\PostSetup\\ShellNew"
+            .encode_utf16()
+            .chain(std::iter::once(0))
+            .collect();
+    let mut key = HKEY::default();
+    if unsafe {
+        RegOpenKeyExW(
+            HKEY_CURRENT_USER,
+            PCWSTR(path.as_ptr()),
+            None,
+            KEY_READ,
+            &mut key,
+        )
+    } != ERROR_SUCCESS
+    {
+        return false;
+    }
+    let name: Vec<u16> = "Classes".encode_utf16().chain(std::iter::once(0)).collect();
+    let mut byte_len = 0u32;
+    let rc = unsafe {
+        RegQueryValueExW(
+            key,
+            PCWSTR(name.as_ptr()),
+            None,
+            None,
+            None,
+            Some(&mut byte_len),
+        )
+    };
+    if rc != ERROR_SUCCESS || byte_len == 0 || byte_len > 65536 {
+        let _ = unsafe { RegCloseKey(key) };
+        return false;
+    }
+    let mut buf = vec![0u16; (byte_len as usize + 1) / 2];
+    let rc = unsafe {
+        RegQueryValueExW(
+            key,
+            PCWSTR(name.as_ptr()),
+            None,
+            None,
+            Some(buf.as_mut_ptr() as *mut u8),
+            Some(&mut byte_len),
+        )
+    };
+    let _ = unsafe { RegCloseKey(key) };
+    if rc != ERROR_SUCCESS {
+        return false;
+    }
+    // REG_MULTI_SZ is a sequence of NUL-terminated UTF-16 strings.
+    buf.split(|&c| c == 0)
+        .filter(|s| !s.is_empty())
+        .any(|s| String::from_utf16_lossy(s).eq_ignore_ascii_case(".tfolder"))
+}
+
 /// Registers the desktop right-click entry (both Windows 11 `ShellNew` and classic
-/// `DesktopBackground\Shell`) with our custom glass folder icon.
+/// `DesktopBackground\Shell`) with our custom glass folder icon, and invalidates
+/// Explorer's `Discardable\PostSetup\ShellNew` cache on fresh installs so the entry
+/// appears immediately without restarting Explorer.
 fn ensure_context_menu(ico_path: &PathBuf) {
     let exe = std::env::current_exe().unwrap_or_default();
     let exe_s = exe.display().to_string();
     let cmd = format!("\"{exe_s}\" --new-folder");
     let icon_val = format!("{},0", ico_path.display());
+    let display_name = i18n::shell_new_name();
 
     reg_set_sz(
         "Software\\Classes\\.tfolder",
@@ -233,7 +305,13 @@ fn ensure_context_menu(ico_path: &PathBuf) {
     reg_set_sz(
         "Software\\Classes\\TransparentFolder.CamFolder",
         "",
-        i18n::shell_new_name(),
+        display_name,
+        false,
+    );
+    reg_set_sz(
+        "Software\\Classes\\TransparentFolder.CamFolder",
+        "FriendlyTypeName",
+        display_name,
         false,
     );
     reg_set_sz(
@@ -245,7 +323,16 @@ fn ensure_context_menu(ico_path: &PathBuf) {
 
     // Ensure legacy NullFile is removed so Explorer never drops a .tfolder file.
     reg_delete_value("Software\\Classes\\.tfolder\\ShellNew", "NullFile");
+    reg_set_sz("Software\\Classes\\.tfolder\\ShellNew", "ItemName", display_name, false);
     reg_set_sz("Software\\Classes\\.tfolder\\ShellNew", "Command", &cmd, false);
+
+    // Clear Explorer's ShellNew cache if `.tfolder` isn't listed yet so fresh installs
+    // immediately show the item under Right-Click -> New without a reboot.
+    if !shell_new_cache_has_tfolder() {
+        reg_delete_tree(
+            "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Discardable\\PostSetup\\ShellNew",
+        );
+    }
 
     for root in ["DesktopBackground", "Directory\\Background"] {
         let base = format!("Software\\Classes\\{root}\\Shell\\TransparentFolderNew");
@@ -314,10 +401,16 @@ fn ensure_explorer_nav(ico_path: &PathBuf) {
 fn run_uninstall() {
     // 1. Ask any running instance to exit cleanly.
     unsafe {
-        if let Ok(hwnd) = FindWindowW(None, w!("TransparentFolder")) {
-            if !hwnd.0.is_null() {
-                let _ = PostMessageW(Some(hwnd), dropfiles::WM_APP_QUIT, WPARAM(0), LPARAM(0));
-            }
+        let target = FindWindowW(None, w!("TransparentFolder_IPC"))
+            .ok()
+            .filter(|h| !h.0.is_null())
+            .or_else(|| {
+                FindWindowW(None, w!("TransparentFolder"))
+                    .ok()
+                    .filter(|h| !h.0.is_null())
+            });
+        if let Some(hwnd) = target {
+            let _ = PostMessageW(Some(hwnd), dropfiles::WM_APP_QUIT, WPARAM(0), LPARAM(0));
         }
     }
     std::thread::sleep(std::time::Duration::from_millis(250));
@@ -344,9 +437,12 @@ fn run_uninstall() {
         "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
         EXPLORER_CLSID,
     );
+    reg_delete_tree(
+        "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Discardable\\PostSetup\\ShellNew",
+    );
 
     unsafe {
-        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, None, None);
+        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST | SHCNF_FLUSH, None, None);
     }
 }
 
