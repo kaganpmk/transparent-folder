@@ -106,6 +106,8 @@ fn main() {
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
     }
 
+    let is_autostart = std::env::args().any(|a| a == "--autostart");
+
     let mutex = unsafe {
         CreateMutexW(
             None,
@@ -114,7 +116,9 @@ fn main() {
         )
     };
     if mutex.is_err() || unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
-        show_info_box(i18n::already_running_title(), i18n::already_running_body());
+        if !is_autostart {
+            show_info_box(i18n::already_running_title(), i18n::already_running_body());
+        }
         return;
     }
 
@@ -128,7 +132,7 @@ fn main() {
         SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST | SHCNF_FLUSH, None, None);
     }
 
-    if just_installed {
+    if just_installed && !is_autostart {
         std::thread::spawn(|| {
             std::thread::sleep(std::time::Duration::from_millis(250));
             show_info_box(i18n::installed_title(), i18n::installed_body());

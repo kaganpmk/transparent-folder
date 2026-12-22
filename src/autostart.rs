@@ -38,7 +38,7 @@ fn register() {
         return;
     }
 
-    let desired = format!("\"{}\"", exe.display());
+    let desired = format!("\"{}\" --autostart", exe.display());
     if read_current().as_deref() == Some(desired.as_str()) {
         return;
     }
