@@ -13,8 +13,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/kaganpmk/transparent-folder/releases/download/v2.0.4/TransparentFolder-v2.0.4-win-x64.zip">
-    <img src="https://img.shields.io/badge/Download_TransparentFolder_v2.0.4-0.96_MB_ZIP-a9f1fe?style=for-the-badge&logo=windows11&logoColor=0d0f14&labelColor=0d0f14" alt="Download Transparent Folder v2.0.4" />
+  <a href="https://github.com/kaganpmk/transparent-folder/releases/download/v2.0.5/TransparentFolder-v2.0.5-win-x64.zip">
+    <img src="https://img.shields.io/badge/Download_TransparentFolder_v2.0.5-0.96_MB_ZIP-a9f1fe?style=for-the-badge&logo=windows11&logoColor=0d0f14&labelColor=0d0f14" alt="Download Transparent Folder v2.0.5" />
   </a>
 </p>
 
@@ -42,11 +42,11 @@ Measured on Windows 11 x64 across active folder counts (`1` process total):
 
 ### Quick Installation (Zero Dependencies)
 
-1. **[Download TransparentFolder-v2.0.4-win-x64.zip (`0.96 MB`)](https://github.com/kaganpmk/transparent-folder/releases/download/v2.0.4/TransparentFolder-v2.0.4-win-x64.zip)** *(or browse [Releases](../../releases/latest))*.
+1. **[Download TransparentFolder-v2.0.5-win-x64.zip (`0.96 MB`)](https://github.com/kaganpmk/transparent-folder/releases/download/v2.0.5/TransparentFolder-v2.0.5-win-x64.zip)** *(or browse [Releases](../../releases/latest))*.
 2. Extract the ZIP into a permanent folder you want to keep (for example, `Documents\TransparentFolder`).
    - The ZIP contains **only 2 files**: `TransparentFolder.exe` and `Uninstall.bat`.
 3. Double-click **`TransparentFolder.exe`** — a confirmation dialog pops up and a starter glass folder appears on your desktop!
-   - Registers instant logon startup (Windows Task Scheduler `LogonTrigger` via native COM), the Desktop **Right-Click → New → Transparent Folder** menu entry, and the **Transparent Folders** File Explorer sidebar shortcut.
+   - Registers instant logon startup (Windows Task Scheduler `LogonTrigger` via native COM), the Desktop **Right-Click → New → Transparent Folder** menu entry, and the **Transparent Folders** File Explorer sidebar shortcut. If an older version is already installed or running, it automatically stops and cleans the previous version before installing over it (keeping all your folders and files intact).
 4. Right-click any empty spot on your Desktop → **New → Transparent Folder** to create your first folder right where you clicked, type a name, and drag shortcuts or files straight into it.
 
 > **SmartScreen Note:** Because this open-source binary is not yet signed with a paid code-signing certificate, Windows SmartScreen may show a warning on first launch. Click **More info → Run anyway**. Every official release is built openly from this repository.
@@ -85,7 +85,7 @@ Measured on Windows 11 x64 across active folder counts (`1` process total):
 Requires [Rust](https://rustup.rs/) (`x86_64-pc-windows-gnu` with `windres` for the embedded icon):
 
 ```powershell
-.\scripts\build-release.ps1 -Version v2.0.4
+.\scripts\build-release.ps1 -Version v2.0.5
 ```
 
 ---
@@ -96,11 +96,11 @@ Windows 11 masaüstü için saf Rust ile yazılmış, iOS/Android tarzı yarı s
 
 ### Kolay Kurulum (Hiçbir Ek Kurulum Gerekmez)
 
-1. **[TransparentFolder-v2.0.4-win-x64.zip (`0.96 MB`) dosyasını doğrudan indir](https://github.com/kaganpmk/transparent-folder/releases/download/v2.0.4/TransparentFolder-v2.0.4-win-x64.zip)** *(veya [Releases](../../releases/latest) sayfasına göz at)*.
+1. **[TransparentFolder-v2.0.5-win-x64.zip (`0.96 MB`) dosyasını doğrudan indir](https://github.com/kaganpmk/transparent-folder/releases/download/v2.0.5/TransparentFolder-v2.0.5-win-x64.zip)** *(veya [Releases](../../releases/latest) sayfasına göz at)*.
 2. ZIP dosyasını silmeyeceğin kalıcı bir klasöre çıkar (örneğin `Belgeler\TransparentFolder`).
    - Pakette **sadece 2 dosya** var: `TransparentFolder.exe` ve `Uninstall.bat`.
 3. **`TransparentFolder.exe`** dosyasına çift tıkla — kurulum onay penceresi açılır ve masaüstünde ilk cam klasörün hemen oluşur!
-   - Windows açılışında gecikmesiz başlama kaydını (Windows Task Scheduler `LogonTrigger` COM API), masaüstü **Sağ Tık → Yeni → Cam Klasör** girişini ve Dosya Gezgini sol menüsündeki **Cam Klasörler** kısayolunu kendisi ekler.
+   - Windows açılışında gecikmesiz başlama kaydını (Windows Task Scheduler `LogonTrigger` COM API), masaüstü **Sağ Tık → Yeni → Cam Klasör** girişini ve Dosya Gezgini sol menüsündeki **Cam Klasörler** kısayolunu kendisi ekler. PC'de eski bir sürüm çalışıyor veya kuruluysa önce eski sürümü otomatik kapatıp kayıtlarını temizler, klasörlerine ve dosyalarına dokunmadan üzerine temiz kurulur.
 4. Masaüstünde boş bir yere **Sağ Tık → Yeni → Cam Klasör** diyerek tıkladığın noktada hemen yeni klasör aç, adını yaz ve kısayollarını/dosyalarını içine sürükle.
 
 > **SmartScreen Notu:** Açık kaynak uygulama henüz ücretli dijital sertifika ile imzalanmadığı için ilk açılışta Windows SmartScreen uyarısı çıkabilir; **Ek bilgi → Yine de çalıştır** seçmen yeterlidir.

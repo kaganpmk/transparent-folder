@@ -100,3 +100,29 @@ Yeni klasör eklemek için masaüstüne sağ tık → Yeni → Cam Klasör."
 To add a folder: Right-click desktop → New → Transparent Folder."
     }
 }
+
+pub fn updated_title() -> &'static str {
+    if is_tr() {
+        "Transparent Folder — Güncellendi"
+    } else {
+        "Transparent Folder — Updated"
+    }
+}
+
+pub fn updated_body(version: &str) -> String {
+    if is_tr() {
+        format!(
+            "Eski Transparent Folder sürümü temizlendi ve v{version} üzerine kuruldu.\n\n\
+• Mevcut klasörlerin ve dosyaların korundu.\n\
+• Yeni klasör eklemek için masaüstüne sağ tık → Yeni → Cam Klasör.\n\
+• Kaldırmak için bu klasördeki Uninstall.bat dosyasını çalıştırabilirsin."
+        )
+    } else {
+        format!(
+            "The previous Transparent Folder installation was cleaned up and upgraded to v{version}.\n\n\
+• Your existing folders and files were preserved.\n\
+• To add a folder: Right-click desktop → New → Transparent Folder.\n\
+• Run Uninstall.bat in this folder to completely remove it."
+        )
+    }
+}
