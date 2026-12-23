@@ -124,19 +124,36 @@ fn main() {
 
     let is_first_run = !paths::state_file().exists();
     let just_installed = is_first_run || !is_shell_registered();
-    let ico_path = ensure_icon_file();
-    ensure_context_menu(&ico_path);
-    ensure_explorer_nav(&ico_path);
 
-    unsafe {
-        SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST | SHCNF_FLUSH, None, None);
-    }
-
-    if just_installed && !is_autostart {
+    if is_autostart && !just_installed {
+        // Boot path: paint folders the exact millisecond Progman/SHELLDLL_DefView appears
+        // (zero blocking on Explorer's ShellNew/SHChangeNotify queue during logon).
+        for _ in 0..100 {
+            if shell::desktop::find_desktop_host().is_some() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
         std::thread::spawn(|| {
-            std::thread::sleep(std::time::Duration::from_millis(250));
-            show_info_box(i18n::installed_title(), i18n::installed_body());
+            let ico_path = ensure_icon_file();
+            ensure_context_menu(&ico_path);
+            ensure_explorer_nav(&ico_path);
         });
+    } else {
+        let ico_path = ensure_icon_file();
+        ensure_context_menu(&ico_path);
+        ensure_explorer_nav(&ico_path);
+
+        unsafe {
+            SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST | SHCNF_FLUSH, None, None);
+        }
+
+        if just_installed && !is_autostart {
+            std::thread::spawn(|| {
+                std::thread::sleep(std::time::Duration::from_millis(250));
+                show_info_box(i18n::installed_title(), i18n::installed_body());
+            });
+        }
     }
 
     let state = state::load();
